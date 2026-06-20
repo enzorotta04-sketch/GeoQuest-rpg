@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0f1a">
+<title>GeoQuest RPG</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{
+  --bg:#0d0f1a;--bg2:#13162b;--bg3:#1c2040;--bg4:#242850;
+  --accent:#7c5cfc;--accent2:#a78bfa;--gold:#f59e0b;--red:#ef4444;
+  --green:#22c55e;--blue:#3b82f6;--muted:#6b7280;
+  --text:#e2e8f0;--text2:#94a3b8;--border:#2d3561;
+  --font:system-ui,-apple-system,sans-serif;
+  --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);
+  --sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right);
+}
+html,body{height:100%;overflow:hidden;position:fixed;inset:0;width:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);touch-action:none}
+input,textarea{user-select:text}
+
+/* ============ DESKTOP LAYOUT ============ */
+#app{display:grid;grid-template-columns:240px 1fr 260px;grid-template-rows:52px 1fr;height:100%}
+#topbar{grid-column:1/-1;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:8px;overflow-x:auto;padding-top:var(--sat)}
+.logo{font-size:14px;font-weight:700;color:var(--accent2);white-space:nowrap;flex-shrink:0}
+.mode-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;cursor:pointer;white-space:nowrap;flex-shrink:0;border:none}
+.mode-active{background:#16a34a22;color:var(--green);border:1px solid #16a34a55}
+.mode-sleep{background:#f59e0b22;color:var(--gold);border:1px solid #f59e0b55}
+.bar-wrap{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.blabel{font-size:10px;color:var(--text2)}
+.bar{height:7px;border-radius:4px;background:var(--bg3);width:60px;overflow:hidden}
+.bfill{height:100%;border-radius:4px;transition:width .3s}
+.hpf{background:var(--red)}.mpf{background:var(--blue)}
+.bval{font-size:10px;color:var(--text2);white-space:nowrap}
+.save-indicator{font-size:10px;color:var(--green);white-space:nowrap;transition:opacity .5s;flex-shrink:0}
+.save-indicator.hidden{opacity:0}
+.gps-badge{font-size:10px;padding:2px 7px;border-radius:10px;flex-shrink:0;white-space:nowrap;cursor:pointer}
+.gps-on{background:#16a34a22;color:var(--green);border:1px solid #16a34a55}
+.gps-off{background:#6b728022;color:var(--text2);border:1px solid #6b728055}
+
+#left{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.ptabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+.ptab{flex:1;padding:8px 4px;font-size:11px;font-weight:500;text-align:center;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent}
+.ptab.on{color:var(--accent2);border-bottom-color:var(--accent)}
+.pcontent{flex:1;overflow-y:auto;padding:10px;-webkit-overflow-scrolling:touch}
+
+.srow{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #1a1e3a}
+.srow:last-child{border:none}
+.sname{font-size:11px;color:var(--text2)}
+.sval{font-size:12px;font-weight:600;color:var(--accent2)}
+
+.inv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:6px}
+.isl{aspect-ratio:1;background:var(--bg3);border:1px solid var(--border);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;position:relative}
+.isl:active{background:var(--bg4)}
+.isl.r-uncommon{border-color:#166534}.isl.r-rare{border-color:#1e40af}.isl.r-epic{border-color:#6b21a8}.isl.r-legendary{border-color:#92400e}
+
+.esl{display:flex;align-items:center;gap:6px;padding:6px 7px;background:var(--bg3);border-radius:5px;margin-bottom:3px;border:1px solid var(--border);cursor:pointer}
+.esl:active{background:var(--bg4)}
+.eln{font-size:10px;color:var(--text2);width:52px;flex-shrink:0}
+.eli{font-size:11px;color:var(--accent2);flex:1}.ele{font-size:11px;color:var(--muted)}
+
+.skcard{background:var(--bg3);border-radius:6px;padding:6px 8px;margin-top:4px;border:1px solid var(--border)}
+.skname{font-size:11px;font-weight:600;color:var(--accent2)}
+.skdesc{font-size:10px;color:var(--text2)}.skcd{font-size:10px;color:var(--red)}
+
+#center{background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative}
+#worldmap{flex:1;position:relative;overflow:hidden;cursor:crosshair;touch-action:none}
+#mc{width:100%;height:100%;display:block;touch-action:none}
+.moverlay{position:absolute;top:8px;left:8px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 16px);z-index:5}
+.mbtn{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:6px;font-size:11px;cursor:pointer;white-space:nowrap}
+.mbtn:active{background:var(--bg3);border-color:var(--accent)}
+.zone-legend{position:absolute;bottom:8px;left:8px;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 16px);z-index:5}
+.zl{font-size:9px;padding:2px 6px;border-radius:3px}
+
+#combatpanel{height:260px;background:var(--bg2);border-top:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+#clog{flex:1;overflow-y:auto;padding:8px 12px;font-size:11px;font-family:'SF Mono','Courier New',monospace;line-height:1.6;-webkit-overflow-scrolling:touch}
+.ll{margin-bottom:1px}
+.lhit{color:#fbbf24}.lcrit{color:#f97316;font-weight:700}.ldmg{color:var(--red)}
+.lheal{color:var(--green)}.linfo{color:var(--text2)}.lwin{color:var(--green);font-weight:700}
+.llose{color:var(--red);font-weight:700}.lsys{color:var(--accent2)}.lai{color:var(--accent2);font-style:italic}
+.lpvp{color:#f472b6}
+
+#cactions{padding:6px 10px;display:flex;gap:5px;flex-wrap:wrap;border-top:1px solid var(--border);min-height:40px;align-items:center;padding-bottom:calc(6px + var(--sab))}
+.abtn{padding:6px 11px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:none;transition:transform .1s}
+.abtn:active{transform:scale(.95)}
+.ab-atk{background:#dc262622;color:var(--red);border:1px solid #dc262655}
+.ab-sk{background:#7c5cfc22;color:var(--accent2);border:1px solid #7c5cfc55}
+.ab-sk:disabled{opacity:.3;cursor:not-allowed}
+.ab-flee{background:#f59e0b22;color:var(--gold);border:1px solid #f59e0b55}
+
+#right{background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.rtabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+.rtab{flex:1;padding:8px 4px;font-size:11px;font-weight:500;text-align:center;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent}
+.rtab.on{color:var(--accent2);border-bottom-color:var(--accent)}
+#rpanel{flex:1;overflow-y:auto;padding:8px;-webkit-overflow-scrolling:touch}
+
+.mcard{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:8px;cursor:pointer;margin-bottom:6px}
+.mcard:active{border-color:var(--red)}
+.mcard.mfight{border-color:var(--red)}
+.mh{display:flex;justify-content:space-between;margin-bottom:5px}
+.mn{font-size:12px;font-weight:600}.mlvl{font-size:10px;color:var(--text2)}
+.mhbar{height:3px;background:var(--bg2);border-radius:2px;margin-bottom:3px;overflow:hidden}
+.mhfill{height:100%;background:var(--red);transition:width .3s}
+.mtags{display:flex;gap:3px;flex-wrap:wrap}
+.tag{font-size:9px;padding:1px 5px;border-radius:8px}
+.texp{background:#1e3a5f;color:#60a5fa}.tdrop{background:#1a2e1a;color:#86efac}
+.tboss{background:#4a1010;color:#fca5a5}
+
+.pcard{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:7px;display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.pav{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.pinfo{flex:1;min-width:0}.pname{font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcls{font-size:10px;color:var(--text2)}
+.pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}.dact{background:var(--green)}.dslp{background:var(--gold)}
+.pvpbtn{padding:3px 8px;background:#dc262622;color:var(--red);border:1px solid #dc262655;border-radius:4px;font-size:10px;cursor:pointer;flex-shrink:0}
+
+.evcard{background:var(--bg3);border:1px solid #4c1d9588;border-radius:7px;padding:8px;margin-bottom:6px}
+.evname{font-size:12px;font-weight:700;color:var(--accent2)}
+.evdesc{font-size:10px;color:var(--text2);margin-top:2px}.evtime{font-size:10px;color:var(--gold);margin-top:3px}
+
+.shopitem{display:flex;align-items:center;gap:7px;padding:7px;background:var(--bg3);border-radius:6px;margin-bottom:5px;border:1px solid var(--border)}
+.shopitem .si-name{flex:1;font-size:11px}
+.shopitem .si-price{font-size:10px;color:var(--gold)}
+.si-buy{padding:3px 8px;background:#1e3a5f;color:#60a5fa;border:1px solid #1e40af;border-radius:4px;font-size:10px;cursor:pointer}
+
+#createscreen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:1000;overflow-y:auto;padding:20px;padding-top:calc(20px + var(--sat))}
+#createscreen h1{font-size:22px;font-weight:800;color:var(--accent2);text-align:center}
+#createscreen p{color:var(--text2);font-size:12px;text-align:center;padding:0 20px}
+.cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:440px}
+.ccard{background:var(--bg2);border:2px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;text-align:center}
+.ccard.sel{border-color:var(--accent2);background:var(--bg3)}
+.cicon{font-size:26px;margin-bottom:6px}
+.ccard h3{font-size:13px;font-weight:700;margin-bottom:3px}
+.ccard p{font-size:10px;color:var(--text2);line-height:1.4;padding:0}
+.ni{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:16px;width:100%;max-width:280px;outline:none}
+.ni:focus{border-color:var(--accent)}
+.sbtn{background:var(--accent);color:#fff;border:none;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;width:100%;max-width:280px}
+.sbtn:disabled{opacity:.3;cursor:not-allowed}
+.existing-save{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;width:100%;max-width:280px;cursor:pointer;text-align:left}
+.gps-prompt{background:var(--bg3);border:1px solid var(--accent);border-radius:8px;padding:12px 14px;width:100%;max-width:280px;font-size:11px;color:var(--text2);text-align:center}
+
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ============ MOBILE LAYOUT ============ */
+.mobile-only{display:none}
+.desktop-only{display:flex}
+@media (max-width:768px){
+  .desktop-only{display:none!important}
+  .mobile-only{display:flex}
+  #app{display:flex;flex-direction:column;height:100%}
+  #topbar{height:auto;min-height:48px;padding:6px 8px;padding-top:calc(6px + var(--sat));flex-wrap:wrap;gap:6px}
+  #center{flex:1;min-height:0}
+  #combatpanel{height:38vh;min-height:160px}
+  #left,#right{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:200;border:none;padding-top:var(--sat)}
+  #left.mobile-open,#right.mobile-open{display:flex}
+  .mobile-panel-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg2)}
+  .mobile-panel-title{font-size:15px;font-weight:700;color:var(--accent2)}
+  .mobile-close{background:var(--bg3);border:1px solid var(--border);color:var(--text);width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  #mobile-tabbar{display:flex;background:var(--bg2);border-top:1px solid var(--border);padding-bottom:var(--sab);flex-shrink:0}
+  .mtab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;color:var(--text2);cursor:pointer;font-size:9px}
+  .mtab.active{color:var(--accent2)}
+  .mtab-icon{font-size:18px}
+  .moverlay{flex-direction:column;top:6px;left:6px}
+  .mbtn{padding:7px 9px;font-size:10px}
+  .zone-legend{display:none}
+  .cgrid{grid-template-columns:1fr 1fr;gap:8px}
+  #createscreen h1{font-size:20px}
+}
+@media (max-width:768px) and (min-height:600px){
+  #combatpanel{height:34vh}
+}
+</style>
+</head>
+<body>
+
+<div id="createscreen">
+  <h1>⚔️ GeoQuest RPG</h1>
+  <p id="cs-sub">Cargando tu aventura...</p>
+  <div id="cs-body"></div>
+</div>
+
+<div id="app" style="display:none">
+  <div id="topbar">
+    <span class="logo">⚔️ GeoQuest</span>
+    <span id="t-name" style="font-size:12px;font-weight:600"></span>
+    <span id="t-lvl" style="font-size:10px;background:var(--accent);color:#fff;padding:2px 7px;border-radius:8px"></span>
+    <span class="mode-badge mode-active" id="t-mode" onclick="toggleMode()">● ACTIVO</span>
+    <span class="gps-badge gps-off" id="gps-badge" onclick="requestGPS()">📍 GPS off</span>
+    <div class="bar-wrap"><span class="blabel">HP</span><div class="bar"><div class="bfill hpf" id="t-hpb" style="width:100%"></div></div><span class="bval" id="t-hpv"></span></div>
+    <div class="bar-wrap"><span class="blabel">MP</span><div class="bar"><div class="bfill mpf" id="t-mpb" style="width:100%"></div></div><span class="bval" id="t-mpv"></span></div>
+    <span style="font-size:11px;color:var(--gold)">💰<span id="t-gold"></span></span>
+    <span style="font-size:10px;color:var(--text2)">EXP <span id="t-exp"></span></span>
+    <span class="save-indicator hidden" id="saved-badge">💾</span>
+    <button class="mbtn desktop-only" onclick="resetGame()" style="margin-left:auto;font-size:10px">Nueva partida</button>
+  </div>
+
+  <div id="left">
+    <div class="mobile-panel-header mobile-only">
+      <span class="mobile-panel-title">Personaje</span>
+      <button class="mobile-close" onclick="closeMobilePanel('left')">✕</button>
+    </div>
+    <div class="ptabs">
+      <div class="ptab on" onclick="ltab('stats')" id="lt-stats">Stats</div>
+      <div class="ptab" onclick="ltab('equip')" id="lt-equip">Equipo</div>
+      <div class="ptab" onclick="ltab('inv')" id="lt-inv">Mochila</div>
+    </div>
+    <div class="pcontent" id="lpanel"></div>
+    <button class="mbtn mobile-only" onclick="resetGame()" style="margin:8px;font-size:10px">Nueva partida</button>
+  </div>
+
+  <div id="center">
+    <div id="worldmap">
+      <canvas id="mc"></canvas>
+      <div class="moverlay">
+        <button class="mbtn" onclick="spawnMonster()">+ Monstruo</button>
+        <button class="mbtn" onclick="goWarehouse()">🏠 Warehouse</button>
+        <button class="mbtn" onclick="rest()">💊 Descansar</button>
+        <button class="mbtn" onclick="rtabOpenMobile('shop')">🏪 Tienda</button>
+      </div>
+      <div class="zone-legend">
+        <span class="zl" style="background:#0d2418;color:#4ade80">Verde Nv.1-10</span>
+        <span class="zl" style="background:#1a1a08;color:#facc15">Amarilla Nv.10-25</span>
+        <span class="zl" style="background:#1a0808;color:#f87171">Roja Nv.25-50</span>
+        <span class="zl" style="background:#0e0818;color:#c084fc">Morada Nv.50+</span>
+      </div>
+    </div>
+    <div id="combatpanel">
+      <div id="clog"></div>
+      <div id="cactions"><span style="font-size:11px;color:var(--text2)">Tocá un monstruo para combatir</span></div>
+    </div>
+  </div>
+
+  <div id="right">
+    <div class="mobile-panel-header mobile-only">
+      <span class="mobile-panel-title">Mundo</span>
+      <button class="mobile-close" onclick="closeMobilePanel('right')">✕</button>
+    </div>
+    <div class="rtabs">
+      <div class="rtab on" onclick="rtab('monsters')" id="rt-monsters">Monstruos</div>
+      <div class="rtab" onclick="rtab('players')" id="rt-players">Jugadores</div>
+      <div class="rtab" onclick="rtab('shop')" id="rt-shop">Tienda</div>
+      <div class="rtab" onclick="rtab('events')" id="rt-events">Eventos</div>
+    </div>
+    <div id="rpanel"></div>
+  </div>
+
+  <div id="mobile-tabbar" class="mobile-only">
+    <div class="mtab active" onclick="setMobileTab('map')">
+      <span class="mtab-icon">🗺️</span><span>Mapa</span>
+    </div>
+    <div class="mtab" onclick="openMobilePanel('left')">
+      <span class="mtab-icon">🧙</span><span>Personaje</span>
+    </div>
+    <div class="mtab" onclick="openMobilePanel('right')">
+      <span class="mtab-icon">🌍</span><span>Mundo</span>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   GEOQUEST RPG — Motor del juego v3
+   100% offline. Combate propio sin dependencias externas.
+   Geolocalizacion GPS real opcional.
+   ============================================================ */
+
+const SAVE_KEY='geoquest_v3_save';
+
+const CLASSES={
+  warrior:{n:'Guerrero',ic:'🛡️',hp:220,mp:80,atk:45,matk:15,def:35,mdef:20,spd:22,eva:8,
+    sk:[{n:'Golpe de Escudo',mp:15,d:'Dano + aturde 1 turno',f:'stun',cd:0,mcd:2},
+        {n:'Furia',mp:20,d:'ATK +60% / 3 turnos',f:'fury',cd:0,mcd:4},
+        {n:'Provocar',mp:10,d:'Reduce dano recibido 30% / 2t',f:'taunt',cd:0,mcd:3}]},
+  mage:{n:'Mago',ic:'🔮',hp:130,mp:200,atk:18,matk:85,def:12,mdef:45,spd:28,eva:12,
+    sk:[{n:'Bola de Fuego',mp:25,d:'Dano magico x1.8',f:'fireball',cd:0,mcd:1},
+        {n:'Hechizo de Hielo',mp:20,d:'Dano + reduce SPD enemigo',f:'ice',cd:0,mcd:2},
+        {n:'Escudo Arcano',mp:30,d:'Absorbe el proximo golpe',f:'shield',cd:0,mcd:5}]},
+  archer:{n:'Arquero',ic:'🏹',hp:160,mp:120,atk:55,matk:20,def:18,mdef:22,spd:42,eva:22,
+    sk:[{n:'Tiro Multiple',mp:20,d:'3 flechas, dano dividido',f:'multi',cd:0,mcd:2},
+        {n:'Trampa',mp:15,d:'Inmoviliza 2 turnos',f:'trap',cd:0,mcd:3},
+        {n:'Flecha Perforante',mp:25,d:'Ignora DEF del enemigo',f:'pierce',cd:0,mcd:3}]},
+  cleric:{n:'Clerigo',ic:'✨',hp:180,mp:160,atk:25,matk:40,def:28,mdef:50,spd:25,eva:10,
+    sk:[{n:'Curacion',mp:30,d:'Restaura 35% HP max',f:'heal',cd:0,mcd:2},
+        {n:'Bendicion',mp:20,d:'DEF +50% / 3 turnos',f:'bless',cd:0,mcd:4},
+        {n:'Rayo Sagrado',mp:25,d:'Dano magico puro x2',f:'holy',cd:0,mcd:2}]}
+};
+
+const MONSTERS=[
+  {id:1,n:'Lobo del Bosque',ic:'🐺',lv:3,mhp:80,atk:18,def:8,mdef:5,spd:20,eva:5,exp:45,gold:[2,8],zone:'green',aggressive:true,aggroRange:.045,drops:['Piel de Lobo','Colmillo','Pocion HP']},
+  {id:2,n:'Goblin Explorador',ic:'👺',lv:5,mhp:120,atk:25,def:12,mdef:8,spd:25,eva:8,exp:70,gold:[5,15],zone:'green',drops:['Daga Rota','Monedas Extra','Pocion HP']},
+  {id:5,n:'Slime Venenoso',ic:'🟢',lv:2,mhp:60,atk:12,def:5,mdef:5,spd:10,eva:2,exp:30,gold:[1,5],zone:'green',drops:['Gel Venenoso','Pocion HP']},
+  {id:9,n:'Jabali Salvaje',ic:'🐗',lv:4,mhp:95,atk:22,def:10,mdef:4,spd:18,eva:4,exp:50,gold:[3,9],zone:'green',aggressive:true,aggroRange:.04,drops:['Colmillo','Cuero Grueso']},
+  {id:10,n:'Arana Gigante',ic:'🕷️',lv:6,mhp:110,atk:28,def:9,mdef:10,spd:30,eva:14,exp:75,gold:[5,14],zone:'green',aggressive:true,aggroRange:.05,drops:['Seda de Arana','Veneno Concentrado']},
+
+  {id:3,n:'Orco Guerrero',ic:'👹',lv:10,mhp:240,atk:42,def:22,mdef:10,spd:18,eva:6,exp:150,gold:[10,25],zone:'yellow',drops:['Hacha Orca','Cuero Grueso','Espada Larga']},
+  {id:4,n:'Esqueleto Mago',ic:'💀',lv:8,mhp:100,atk:15,def:8,mdef:30,spd:22,eva:5,exp:110,gold:[8,20],zone:'yellow',drops:['Pergamino Oscuro','Anillo del Mago','Pocion MP']},
+  {id:11,n:'Bandido Encapuchado',ic:'🥷',lv:12,mhp:180,atk:38,def:18,mdef:14,spd:38,eva:20,exp:170,gold:[15,35],zone:'yellow',aggressive:true,aggroRange:.055,drops:['Daga Envenenada','Capucha Oscura','Monedas Extra']},
+  {id:12,n:'Ogro de Pantano',ic:'👺',lv:14,mhp:320,atk:48,def:26,mdef:8,spd:10,eva:2,exp:200,gold:[18,38],zone:'yellow',drops:['Garrote de Ogro','Cuero Grueso']},
+
+  {id:6,n:'Troll de Piedra',ic:'🪨',lv:15,mhp:380,atk:58,def:35,mdef:15,spd:12,eva:3,exp:220,gold:[18,40],zone:'red',drops:['Piedra Runica','Capa Oscura','Yelmo de Hierro']},
+  {id:7,n:'Vampira Oscura',ic:'🧛',lv:18,mhp:280,atk:65,def:20,mdef:40,spd:35,eva:18,exp:290,gold:[20,45],zone:'red',aggressive:true,aggroRange:.06,drops:['Colmillo de Plata','Capa Oscura','Anillo del Mago']},
+  {id:13,n:'Caballero Caido',ic:'💂',lv:22,mhp:450,atk:70,def:45,mdef:25,spd:20,eva:8,exp:340,gold:[25,55],zone:'red',drops:['Espada Maldita','Armadura Oscura','Escudo Roto']},
+  {id:14,n:'Hechicero Demoniaco',ic:'👿',lv:20,mhp:300,atk:35,def:18,mdef:55,spd:28,eva:12,exp:320,gold:[24,50],zone:'red',aggressive:true,aggroRange:.05,drops:['Grimorio Prohibido','Cristal de Fuego','Anillo del Mago']},
+
+  {id:8,n:'Dragon Joven',ic:'🐉',lv:25,mhp:900,atk:95,def:55,mdef:50,spd:35,eva:10,exp:800,gold:[60,120],zone:'purple',aggressive:true,aggroRange:.07,drops:['Escama de Dragon','Garra Draconica','Cristal de Fuego']},
+  {id:15,n:'Liche Ancestral',ic:'☠️',lv:30,mhp:1100,atk:88,def:48,mdef:75,spd:30,eva:15,exp:950,gold:[70,140],zone:'purple',aggressive:true,aggroRange:.07,drops:['Corona Liche','Grimorio Prohibido','Cetro Oscuro']},
+];
+
+const RAID_BOSSES=[
+  {id:100,n:'Behemoth de las Cavernas',ic:'🐲',lv:35,mhp:4500,atk:120,def:60,mdef:40,spd:15,eva:5,exp:3000,gold:[200,400],zone:'red',isBoss:true,drops:['Escama de Behemoth','Garra Draconica','Cristal de Fuego','Corazon de Bestia']},
+  {id:101,n:'Reina Arana Ancestral',ic:'🕸️',lv:32,mhp:3800,atk:95,def:45,mdef:55,spd:40,eva:20,exp:2600,gold:[180,360],zone:'red',isBoss:true,drops:['Seda Real','Veneno Concentrado','Ojo de Arana Real']},
+];
+
+const ITEMS={
+  'Espada Larga':{ic:'⚔️',t:'weapon',r:'uncommon',slot:'weapon',atk:15},
+  'Daga Rota':{ic:'🗡️',t:'weapon',r:'common',slot:'weapon',atk:6},
+  'Hacha Orca':{ic:'🪓',t:'weapon',r:'uncommon',slot:'weapon',atk:20,def:-3},
+  'Daga Envenenada':{ic:'🔪',t:'weapon',r:'rare',slot:'weapon',atk:18,eva:5},
+  'Garrote de Ogro':{ic:'🏏',t:'weapon',r:'uncommon',slot:'weapon',atk:24,spd:-3},
+  'Espada Maldita':{ic:'⚔️',t:'weapon',r:'epic',slot:'weapon',atk:35,mdef:-5},
+  'Cetro Oscuro':{ic:'🪄',t:'weapon',r:'legendary',slot:'weapon',matk:45},
+
+  'Yelmo de Hierro':{ic:'🪖',t:'head',r:'common',slot:'head',def:8},
+  'Capucha Oscura':{ic:'🧢',t:'head',r:'uncommon',slot:'head',eva:6,mdef:4},
+  'Corona Liche':{ic:'👑',t:'head',r:'legendary',slot:'head',matk:25,mdef:20},
+
+  'Capa Oscura':{ic:'🦺',t:'chest',r:'uncommon',slot:'chest',def:10,mdef:8},
+  'Cuero Grueso':{ic:'🟫',t:'chest',r:'common',slot:'chest',def:12},
+  'Armadura Oscura':{ic:'🥋',t:'chest',r:'epic',slot:'chest',def:30,mdef:10},
+
+  'Botas Agiles':{ic:'👢',t:'feet',r:'common',slot:'feet',spd:5,eva:3},
+
+  'Anillo del Mago':{ic:'💍',t:'ring',r:'rare',slot:'ring',matk:20},
+  'Escudo Roto':{ic:'🛡️',t:'offhand',r:'uncommon',slot:'offhand',def:14},
+
+  'Pocion HP':{ic:'🧪',t:'consumable',r:'common',heal:80},
+  'Pocion MP':{ic:'💙',t:'consumable',r:'common',healmp:60},
+  'Elixir Mayor':{ic:'⚗️',t:'consumable',r:'rare',heal:200,healmp:120},
+
+  'Piel de Lobo':{ic:'🐺',t:'material',r:'common'},
+  'Colmillo':{ic:'🦷',t:'material',r:'common'},
+  'Pergamino Oscuro':{ic:'📜',t:'material',r:'uncommon'},
+  'Escama de Dragon':{ic:'🐲',t:'material',r:'epic'},
+  'Garra Draconica':{ic:'🐾',t:'material',r:'epic'},
+  'Cristal de Fuego':{ic:'🔴',t:'material',r:'rare'},
+  'Gel Venenoso':{ic:'💚',t:'material',r:'common'},
+  'Piedra Runica':{ic:'🔵',t:'material',r:'rare'},
+  'Colmillo de Plata':{ic:'🥈',t:'material',r:'rare'},
+  'Seda de Arana':{ic:'🕸️',t:'material',r:'common'},
+  'Veneno Concentrado':{ic:'☣️',t:'material',r:'uncommon'},
+  'Grimorio Prohibido':{ic:'📕',t:'material',r:'epic'},
+  'Escama de Behemoth':{ic:'🟠',t:'material',r:'legendary'},
+  'Corazon de Bestia':{ic:'❤️',t:'material',r:'legendary'},
+  'Seda Real':{ic:'🤍',t:'material',r:'epic'},
+  'Ojo de Arana Real':{ic:'👁️',t:'material',r:'legendary'},
+  'Monedas Extra':{ic:'💰',t:'gold',r:'common',gv:20},
+};
+
+const SHOP=[
+  {n:'Pocion HP',price:30},{n:'Pocion MP',price:25},{n:'Elixir Mayor',price:150},
+  {n:'Espada Larga',price:120},{n:'Yelmo de Hierro',price:80},
+  {n:'Capa Oscura',price:150},{n:'Botas Agiles',price:90},{n:'Escudo Roto',price:110},
+];
+
+const NPC_PLAYERS=[
+  {n:'DarkLancer99',cls:'warrior',ic:'🛡️',mode:'active',col:'#ef4444',lv:7,atk:50,def:38,hp:240,eva:8},
+  {n:'ArcaneWitch',cls:'mage',ic:'🔮',mode:'sleep',col:'#8b5cf6',lv:12,atk:20,def:14,hp:150,eva:12},
+  {n:'ShadowArrow',cls:'archer',ic:'🏹',mode:'active',col:'#22c55e',lv:5,atk:48,def:16,hp:140,eva:24},
+  {n:'HolyPaladin',cls:'cleric',ic:'✨',mode:'active',col:'#f59e0b',lv:9,atk:28,def:32,hp:200,eva:9},
+];
+
+const EVENTS=[
+  {n:'Invasion Oscura',ic:'🌑',d:'Oleadas de no-muertos invaden la zona norte',t:'2h 34m'},
+  {n:'Fin de Semana EXP x2',ic:'⭐',d:'Todo el fin de semana: experiencia duplicada',t:'1d 12h'},
+];
+
+const ZONE_DEFS=[
+  {key:'green',x:.05,y:.05,w:.35,h:.4,bg:'#0d2418',bd:'#164028',label:'Verde Nv.1-10'},
+  {key:'yellow',x:.55,y:.05,w:.4,h:.35,bg:'#1a1a08',bd:'#3a3010',label:'Amarilla Nv.10-25'},
+  {key:'red',x:.05,y:.55,w:.38,h:.38,bg:'#1a0808',bd:'#3a1010',label:'Roja Nv.25-50'},
+  {key:'purple',x:.52,y:.5,w:.43,h:.43,bg:'#0e0818',bd:'#2a1040',label:'Morada Nv.50+'},
+];
+
+/* ============================================================
+   ESTADO GLOBAL
+   ============================================================ */
+let P=null, spawned=[], inCombat=false, cs={}, activeMon=null;
+let curLtab='stats', curRtab='monsters', ctx=null, ppos={x:.5,y:.5};
+let gpsActive=false, gpsWatchId=null, realCoords=null, homeCoords=null;
+let mapMode='simulated'; // 'simulated' or 'gps'
+let mobileCurrentTab='map';
+
+/* ============================================================
+   PERSISTENCIA (localStorage)
+   ============================================================ */
+function saveGame(){
+  if(!P) return;
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify({P,spawned,ppos,homeCoords,mapMode}));
+    const b=document.getElementById('saved-badge');
+    if(b){ b.classList.remove('hidden'); setTimeout(()=>b.classList.add('hidden'),1500); }
+  }catch(e){ console.warn('No se pudo guardar', e); }
+}
+
+function loadGame(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+
+function resetGame(){
+  if(!confirm('¿Seguro que querés borrar tu personaje y empezar de nuevo?')) return;
+  localStorage.removeItem(SAVE_KEY);
+  location.reload();
+}
+
+/* ============================================================
+   GEOLOCALIZACIÓN GPS REAL
+   ============================================================ */
+function requestGPS(){
+  if(!navigator.geolocation){
+    log('<span class="linfo">Tu navegador no soporta geolocalización.</span>');
+    return;
+  }
+  if(gpsActive){
+    // Toggle off
+    if(gpsWatchId!==null) navigator.geolocation.clearWatch(gpsWatchId);
+    gpsActive=false; mapMode='simulated';
+    updateGPSBadge();
+    log('<span class="lsys">📍 GPS desactivado. Volviste al mapa simulado.</span>');
+    drawMap(); saveGame();
+    return;
+  }
+  log('<span class="lsys">📍 Solicitando acceso a tu ubicación...</span>');
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      gpsActive=true; mapMode='gps';
+      realCoords={lat:pos.coords.latitude,lng:pos.coords.longitude};
+      if(!homeCoords) homeCoords={...realCoords};
+      updateGPSBadge();
+      log('<span class="lheal">📍 GPS activado! Tu posición real ahora controla el mapa.</span>');
+      log(`<span class="linfo">Lat: ${realCoords.lat.toFixed(5)}, Lng: ${realCoords.lng.toFixed(5)}</span>`);
+      // The simulated-zone monsters don't make sense anymore in GPS mode —
+      // clear them and respawn a fresh batch anchored to your real position.
+      spawned=spawned.filter(m=>inCombat&&activeMon&&activeMon.sid===m.sid);
+      spawnMonster(); spawnMonster(); spawnMonster();
+      log('<span class="linfo">Se reubicaron los monstruos cerca de tu posición real.</span>');
+      startWatchingGPS();
+      saveGame();
+      drawMap();
+    },
+    err=>{
+      log(`<span class="linfo">No se pudo acceder al GPS: ${err.message}. Revisá los permisos del navegador.</span>`);
+    },
+    {enableHighAccuracy:true,timeout:10000,maximumAge:5000}
+  );
+}
+
+function startWatchingGPS(){
+  if(gpsWatchId!==null) navigator.geolocation.clearWatch(gpsWatchId);
+  gpsWatchId=navigator.geolocation.watchPosition(
+    pos=>{
+      realCoords={lat:pos.coords.latitude,lng:pos.coords.longitude};
+      if(mapMode==='gps'){ drawMap(); checkWarehouseProximityGPS(); }
+    },
+    err=>{ console.warn('GPS watch error', err); },
+    {enableHighAccuracy:true,timeout:10000,maximumAge:3000}
+  );
+}
+
+function gpsDistanceMeters(c1,c2){
+  if(!c1||!c2) return Infinity;
+  const R=6371000;
+  const dLat=(c2.lat-c1.lat)*Math.PI/180;
+  const dLng=(c2.lng-c1.lng)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2 + Math.cos(c1.lat*Math.PI/180)*Math.cos(c2.lat*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+function checkWarehouseProximityGPS(){
+  if(!homeCoords||!realCoords||!P) return;
+  const dist=gpsDistanceMeters(homeCoords,realCoords);
+  if(dist<=50 && P.mode!=='sleep'){
+    P.mode='sleep';
+    updateTop(); saveGame();
+    log('<span class="lsys">🏠 Entraste al radio de tu Warehouse. Modo dormido activado automáticamente.</span>');
+  }
+}
+
+function setHomeHere(){
+  if(!gpsActive||!realCoords){
+    log('<span class="linfo">Activá el GPS primero para poder fijar tu Warehouse acá.</span>');
+    return;
+  }
+  homeCoords={...realCoords};
+  log('<span class="lheal">🏠 Tu Warehouse fue fijado en tu ubicación actual.</span>');
+  saveGame(); drawMap();
+}
+
+function updateGPSBadge(){
+  const b=document.getElementById('gps-badge');
+  if(!b) return;
+  if(gpsActive){ b.textContent='📍 GPS on'; b.className='gps-badge gps-on'; }
+  else{ b.textContent='📍 GPS off'; b.className='gps-badge gps-off'; }
+}
+
+/* ============================================================
+   CREACIÓN DE PERSONAJE / PANTALLA INICIAL
+   ============================================================ */
+function initCreateScreen(){
+  const saved=loadGame();
+  const sub=document.getElementById('cs-sub');
+  const body=document.getElementById('cs-body');
+  if(saved&&saved.P){
+    sub.textContent='¡Bienvenido de vuelta!';
+    body.innerHTML=`
+      <div class="existing-save" onclick="continueGame()">
+        <div style="font-size:13px;font-weight:700;color:var(--accent2);margin-bottom:4px">${saved.P.ic} ${saved.P.name}</div>
+        <div style="font-size:11px;color:var(--text2)">${saved.P.cn} · Nv.${saved.P.lv} · 💰${saved.P.gold} gold · ${saved.P.kills} kills</div>
+        <div style="font-size:10px;color:var(--green);margin-top:4px">▶ Continuar partida guardada</div>
+      </div>
+      <div style="margin-top:10px;text-align:center;font-size:11px;color:var(--text2)">— o —</div>
+      <button class="sbtn" onclick="showNewGame()" style="margin-top:8px;background:var(--bg3);font-size:12px">Nueva partida</button>`;
+  } else {
+    sub.textContent='Creá tu personaje para comenzar';
+    showNewGame();
+  }
+}
+
+function continueGame(){
+  const saved=loadGame();
+  if(!saved) return;
+  P=saved.P;
+  spawned=saved.spawned||[];
+  ppos=saved.ppos||{x:.5,y:.5};
+  homeCoords=saved.homeCoords||null;
+  mapMode=saved.mapMode||'simulated';
+  spawned.forEach(m=>{ if(!m.chp) m.chp=m.mhp; });
+  // Migrate old saves missing fields
+  if(!P.eq) P.eq={head:null,chest:null,legs:null,feet:null,weapon:null,offhand:null,ring:null};
+  if(!P.sk) P.sk=JSON.parse(JSON.stringify(CLASSES[P.cls].sk));
+  startApp();
+}
+
+function showNewGame(){
+  const body=document.getElementById('cs-body');
+  document.getElementById('cs-sub').textContent='Elegí tu clase';
+  body.innerHTML=`
+    <div class="cgrid" id="cgrid">
+      <div class="ccard" onclick="selCls('warrior')" id="cc-warrior"><div class="cicon">🛡️</div><h3>Guerrero</h3><p>Alta defensa y vida. Combate cuerpo a cuerpo.</p></div>
+      <div class="ccard" onclick="selCls('mage')" id="cc-mage"><div class="cicon">🔮</div><h3>Mago</h3><p>Daño mágico devastador. Frágil pero letal.</p></div>
+      <div class="ccard" onclick="selCls('archer')" id="cc-archer"><div class="cicon">🏹</div><h3>Arquero</h3><p>Velocidad máxima. Ataca primero siempre.</p></div>
+      <div class="ccard" onclick="selCls('cleric')" id="cc-cleric"><div class="cicon">✨</div><h3>Clérigo</h3><p>Curación y soporte. Difícil de matar.</p></div>
+    </div>
+    <input class="ni" id="ni" placeholder="Nombre de tu personaje..." maxlength="18" oninput="chkStart()" onkeydown="if(event.key==='Enter')doCreate()"/>
+    <button class="sbtn" id="sbtn" onclick="doCreate()" disabled>Comenzar Aventura</button>`;
+}
+
+let selClass=null;
+function selCls(c){
+  selClass=c;
+  document.querySelectorAll('.ccard').forEach(x=>x.classList.remove('sel'));
+  const el=document.getElementById('cc-'+c);
+  if(el) el.classList.add('sel');
+  chkStart();
+}
+function chkStart(){
+  const el=document.getElementById('sbtn');
+  const ni=document.getElementById('ni');
+  if(el&&ni) el.disabled=!(selClass&&ni.value.trim().length>=2);
+}
+function doCreate(){
+  const ni=document.getElementById('ni');
+  if(!ni||!selClass) return;
+  const nm=ni.value.trim();
+  if(!nm||nm.length<2) return;
+  const base=CLASSES[selClass];
+  P={
+    name:nm,cls:selClass,cn:base.n,ic:base.ic,lv:1,exp:0,expN:100,gold:50,mode:'active',
+    hp:base.hp,mhp:base.hp,mp:base.mp,mmp:base.mp,
+    atk:base.atk,matk:base.matk,def:base.def,mdef:base.mdef,spd:base.spd,eva:base.eva,
+    sk:JSON.parse(JSON.stringify(base.sk)),
+    inv:[{n:'Pocion HP',q:2},{n:'Piel de Lobo',q:1}],
+    eq:{head:null,chest:null,legs:null,feet:null,weapon:null,offhand:null,ring:null},
+    buffs:{},kills:0,deaths:0
+  };
+  saveGame();
+  startApp();
+}
+
+function startApp(){
+  document.getElementById('createscreen').style.display='none';
+  document.getElementById('app').style.display='';
+  document.getElementById('app').style.display=window.innerWidth<=768?'flex':'grid';
+  initMap();
+  updateTop();
+  renderLeft();
+  renderRight();
+  updateGPSBadge();
+  // Migrate monsters from older saves that don't have movement data yet
+  spawned.forEach(m=>{
+    if(m.wanderSpeed===undefined) m.wanderSpeed=.0006+((m.spd||20)/100)*.0014;
+    if(m.tx===undefined) newWanderTarget(m);
+  });
+  if(spawned.length===0){ spawnMonster(); spawnMonster(); spawnMonster(); maybeSpawnRaidBoss(); }
+  log('<span class="lsys">════════════════════════════</span>');
+  log(`<span class="lsys">⚔️ BIENVENIDO, ${P.ic} ${P.name}</span>`);
+  log(`<span class="linfo">${P.cn} · Nv.${P.lv} · ${P.gold} gold · ${P.kills} kills</span>`);
+  log('<span class="lsys">════════════════════════════</span>');
+  log('<span class="linfo">Tocá un monstruo en el mapa o panel derecho para combatir.</span>');
+  log('<span class="linfo">Activá el 📍GPS para usar tu ubicación real (opcional).</span>');
+  setIdle();
+  window.addEventListener('resize', ()=>{ initMap(); });
+  lastMoveTick=performance.now();
+  requestAnimationFrame(tickMonsterMovement);
+}
+
+/* ============================================================
+   MAPA — CANVAS
+   ============================================================ */
+function initMap(){
+  const cv=document.getElementById('mc');
+  const ct=document.getElementById('worldmap');
+  cv.width=ct.clientWidth||600;
+  cv.height=ct.clientHeight||300;
+  ctx=cv.getContext('2d');
+  drawMap();
+  cv.removeEventListener('click',onMapClick);
+  cv.addEventListener('click',onMapClick);
+  cv.removeEventListener('touchend',onMapTouch);
+  cv.addEventListener('touchend',onMapTouch,{passive:false});
+}
+
+function drawMap(){
+  if(!ctx) return;
+  const W=ctx.canvas.width,H=ctx.canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0d0f1a'; ctx.fillRect(0,0,W,H);
+
+  if(mapMode==='simulated'){
+    ZONE_DEFS.forEach(z=>{
+      ctx.fillStyle=z.bg; ctx.fillRect(z.x*W,z.y*H,z.w*W,z.h*H);
+      ctx.strokeStyle=z.bd; ctx.lineWidth=1; ctx.strokeRect(z.x*W,z.y*H,z.w*W,z.h*H);
+    });
+  } else {
+    // GPS mode: simple radial gradient feel via concentric circles, plus grid
+    ctx.fillStyle='#0a1a14'; ctx.fillRect(0,0,W,H);
+  }
+
+  ctx.strokeStyle='#1e293b33'; ctx.lineWidth=.5;
+  for(let i=0;i<W;i+=40){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke();}
+  for(let j=0;j<H;j+=40){ctx.beginPath();ctx.moveTo(0,j);ctx.lineTo(W,j);ctx.stroke();}
+
+  // Warehouse
+  let whX=.5, whY=.5;
+  if(mapMode==='gps' && homeCoords && realCoords){
+    const rel=gpsToScreen(homeCoords, W, H);
+    whX=rel.x; whY=rel.y;
+  }
+  ctx.beginPath(); ctx.arc(whX*W,whY*H,45,0,Math.PI*2);
+  ctx.fillStyle='#16a34a08'; ctx.fill();
+  ctx.strokeStyle='#16a34a44'; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.font='16px system-ui'; ctx.fillText('🏠',whX*W-8,whY*H+6);
+  ctx.fillStyle='#6b728055'; ctx.font='8px system-ui'; ctx.fillText('WAREHOUSE',whX*W-22,whY*H+18);
+
+  // Monsters
+  spawned.forEach(m=>{
+    const isA=activeMon&&activeMon.sid===m.sid;
+    const isFighting = inCombat && isA;
+    // Subtle direction trail toward its wander target (only when not fighting)
+    if(!isFighting && m.tx!==undefined){
+      const dx=m.tx-m.mx, dy=m.ty-m.my;
+      const d=Math.hypot(dx,dy);
+      if(d>.015){
+        const ang=Math.atan2(dy,dx);
+        const tailLen=(m.isBoss?14:9);
+        const tx2=m.mx*W-Math.cos(ang)*tailLen;
+        const ty2=m.my*H-Math.sin(ang)*tailLen;
+        ctx.beginPath();
+        ctx.moveTo(m.mx*W,m.my*H);
+        ctx.lineTo(tx2,ty2);
+        ctx.strokeStyle=m.isBoss?'#dc262655':'#dc264433';
+        ctx.lineWidth=2;
+        ctx.stroke();
+      }
+    }
+    ctx.beginPath(); ctx.arc(m.mx*W,m.my*H, m.isBoss?18:13, 0,Math.PI*2);
+    ctx.fillStyle=isA?'#7f1d1d99':(m.isBoss?'#4a101099':'#1a060666');
+    ctx.fill();
+    ctx.strokeStyle=isA?'#ef4444':(m.isBoss?'#dc2626':'#dc264433');
+    ctx.lineWidth=m.isBoss?2.5:1.5; ctx.stroke();
+    ctx.font=(m.isBoss?'18px':'13px')+' system-ui'; ctx.fillText(m.ic,m.mx*W-(m.isBoss?9:7),m.my*H+5);
+    ctx.fillStyle='#ffffff88'; ctx.font='8px system-ui'; ctx.fillText('Nv.'+m.lv,m.mx*W-7,m.my*H+(m.isBoss?24:17));
+  });
+
+  // Player
+  let px=ppos.x, py=ppos.y;
+  if(mapMode==='gps' && realCoords && homeCoords){
+    const rel=gpsToScreen(realCoords, W, H);
+    px=rel.x; py=rel.y;
+  }
+  ctx.beginPath(); ctx.arc(px*W,py*H,11,0,Math.PI*2);
+  ctx.fillStyle='#1e40af77'; ctx.fill();
+  ctx.strokeStyle=P&&P.mode==='active'?'#3b82f6':'#f59e0b'; ctx.lineWidth=2; ctx.stroke();
+  ctx.font='12px system-ui'; ctx.fillText(P?P.ic:'?',px*W-6,py*H+4);
+
+  // NPC players (simulated positions for demo, fixed visual spots)
+  NPC_PLAYERS.forEach((np,i)=>{
+    const nx=.15+i*.2, ny=.78;
+    ctx.beginPath(); ctx.arc(nx*W,ny*H,9,0,Math.PI*2);
+    ctx.fillStyle='#11111166'; ctx.fill();
+    ctx.strokeStyle=np.mode==='active'?'#22c55e':'#f59e0b'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.font='10px system-ui'; ctx.fillText(np.ic,nx*W-5,ny*H+4);
+  });
+
+  if(mapMode==='gps'){
+    ctx.fillStyle='#22c55e';
+    ctx.font='10px system-ui';
+    ctx.fillText('📍 Modo GPS — usando tu ubicación real', 8, H-8);
+  }
+}
+
+// Converts real GPS coords to a 0-1 screen position relative to the warehouse (home)
+// Scale: ~120 meters maps to the full visible map width, for playable density
+function gpsToScreen(coord, W, H){
+  if(!homeCoords) return {x:.5,y:.5};
+  const metersPerDegLat=111320;
+  const metersPerDegLng=111320*Math.cos(homeCoords.lat*Math.PI/180);
+  const dxMeters=(coord.lng-homeCoords.lng)*metersPerDegLng;
+  const dyMeters=(coord.lat-homeCoords.lat)*metersPerDegLat;
+  const SCALE=300; // meters from center to edge of visible map
+  let x=.5 + (dxMeters/SCALE)*.5;
+  let y=.5 - (dyMeters/SCALE)*.5;
+  x=Math.max(.03,Math.min(.97,x));
+  y=Math.max(.03,Math.min(.97,y));
+  return {x,y};
+}
+
+function onMapClick(e){
+  if(inCombat) return;
+  const cv=e.target, r=cv.getBoundingClientRect();
+  const cx=(e.clientX-r.left)/cv.width, cy=(e.clientY-r.top)/cv.height;
+  handleMapTap(cx,cy);
+}
+function onMapTouch(e){
+  if(inCombat) return;
+  e.preventDefault();
+  const t=e.changedTouches[0];
+  const cv=e.target, r=cv.getBoundingClientRect();
+  const cx=(t.clientX-r.left)/cv.width, cy=(t.clientY-r.top)/cv.height;
+  handleMapTap(cx,cy);
+}
+function handleMapTap(cx,cy){
+  const near=spawned.find(m=>Math.hypot(m.mx-cx,m.my-cy)<.085);
+  if(near){ startCombat(near); return; }
+  if(mapMode==='simulated'){
+    ppos={x:cx,y:cy};
+    saveGame(); drawMap();
+  } else {
+    log('<span class="linfo">📍 Estás en modo GPS — tu personaje solo se mueve cuando vos te movés en la vida real.</span>');
+  }
+}
+
+function zoneAt(x,y){
+  for(const z of ZONE_DEFS){
+    if(x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h) return z.key;
+  }
+  return 'green';
+}
+
+function newWanderTarget(m){
+  // Always wander within the bounds fixed at spawn time — never recomputed from
+  // current position, which was the source of the "frozen monster" bug:
+  // a point near a zone edge could resolve to the wrong zone and get bounds
+  // far away from its actual position.
+  const b=m.zoneBounds;
+  if(!b) return;
+  m.tx=b.x+Math.random()*b.w;
+  m.ty=b.y+Math.random()*b.h;
+}
+
+/* ============================================================
+   SPAWN DE MONSTRUOS
+   - Modo simulado: zonas de color fijas (verde/amarilla/roja/morada)
+   - Modo GPS: los mobs aparecen alrededor de tu posicion real, dentro
+     de un radio jugable, y patrullan ahi cerca. Si te movés mucho
+     (cambiás de barrio), conviene re-popular el mapa con "+Monstruo".
+   ============================================================ */
+function spawnMonster(opts){
+  opts=opts||{};
+  const pool=MONSTERS;
+  const base=opts.forceMonster || pool[Math.floor(Math.random()*pool.length)];
+  let mx,my,zoneBounds;
+  if(mapMode==='gps'){
+    // Spawn somewhere in a ring around the player's current screen position
+    // so monsters feel anchored to real-world locality, not the warehouse.
+    const center = (realCoords&&homeCoords) ? gpsToScreen(realCoords,1,1) : {x:.5,y:.5};
+    const angle=Math.random()*Math.PI*2;
+    const dist=.12+Math.random()*.3;
+    mx=Math.max(.05,Math.min(.95, center.x+Math.cos(angle)*dist));
+    my=Math.max(.05,Math.min(.95, center.y+Math.sin(angle)*dist));
+    const r=.12;
+    zoneBounds={x:Math.max(0,mx-r),y:Math.max(0,my-r),w:Math.min(.99,mx+r)-Math.max(0,mx-r),h:Math.min(.99,my+r)-Math.max(0,my-r)};
+  } else {
+    const z=ZONE_DEFS[Math.floor(Math.random()*ZONE_DEFS.length)];
+    mx=z.x+.1+Math.random()*(z.w-.2);
+    my=z.y+.1+Math.random()*(z.h-.2);
+    zoneBounds={x:z.x+.06,y:z.y+.06,w:z.w-.12,h:z.h-.12};
+  }
+  const wanderSpeed=.0006 + (base.spd/100)*.0014;
+  const aggressive = !!base.aggressive;
+  const m={...base,chp:base.mhp,mx,my,sid:Date.now()+Math.random(),wanderSpeed,moving:false,zoneBounds,aggressive,aggroCooldown:0};
+  newWanderTarget(m);
+  spawned.push(m);
+  renderRight(); drawMap(); saveGame();
+  return m;
+}
+
+function maybeSpawnRaidBoss(){
+  if(Math.random()<.4){
+    const base=RAID_BOSSES[Math.floor(Math.random()*RAID_BOSSES.length)];
+    let mx,my,zoneBounds;
+    if(mapMode==='gps'){
+      const center=(realCoords&&homeCoords) ? gpsToScreen(realCoords,1,1) : {x:.5,y:.5};
+      const angle=Math.random()*Math.PI*2, dist=.25+Math.random()*.2;
+      mx=Math.max(.05,Math.min(.95,center.x+Math.cos(angle)*dist));
+      my=Math.max(.05,Math.min(.95,center.y+Math.sin(angle)*dist));
+      const r=.1;
+      zoneBounds={x:Math.max(0,mx-r),y:Math.max(0,my-r),w:Math.min(.99,mx+r)-Math.max(0,mx-r),h:Math.min(.99,my+r)-Math.max(0,my-r)};
+    } else {
+      mx=.6+Math.random()*.3; my=.6+Math.random()*.3;
+      zoneBounds={x:.55,y:.55,w:.4,h:.4};
+    }
+    const wanderSpeed=.00025;
+    const m={...base,chp:base.mhp,mx,my,sid:Date.now()+Math.random(),wanderSpeed,moving:false,zoneBounds,aggressive:false,aggroCooldown:0};
+    newWanderTarget(m);
+    spawned.push(m);
+    renderRight(); drawMap(); saveGame();
+    log(`<span class="lsys">🔥 ¡UN RAID BOSS APARECIÓ! ${m.ic} ${m.n} (Nv.${m.lv}) — ${m.mhp} HP</span>`);
+  }
+}
+
+/* ============================================================
+   MOVIMIENTO DE MONSTRUOS (patrulla por zona) + AGGRO
+   ============================================================ */
+function playerScreenPos(){
+  if(mapMode==='gps' && realCoords && homeCoords){
+    return gpsToScreen(realCoords,1,1);
+  }
+  return {x:ppos.x,y:ppos.y};
+}
+
+let lastMoveTick=performance.now();
+function tickMonsterMovement(now){
+  const dt=now-lastMoveTick;
+  lastMoveTick=now;
+  if(dt<=0||dt>1000){ requestAnimationFrame(tickMonsterMovement); return; }
+  let moved=false;
+  const pPos=playerScreenPos();
+  const playerVulnerable = P && P.mode==='active' && !inCombat;
+
+  spawned.forEach(m=>{
+    if(inCombat && activeMon && activeMon.sid===m.sid) return;
+    if(m.aggroCooldown>0) m.aggroCooldown=Math.max(0,m.aggroCooldown-dt);
+
+    // Aggro check: if this monster is aggressive, the player is active and not
+    // already fighting, and the monster is within its detection range, it
+    // ambushes the player — interrupting wander and starting combat on its turn.
+    if(m.aggressive && playerVulnerable && m.aggroCooldown<=0){
+      const dToPlayer=Math.hypot(m.mx-pPos.x, m.my-pPos.y);
+      if(dToPlayer < (m.aggroRange||.05)){
+        m.aggroCooldown=4000; // grace period so it doesn't insta-retrigger
+        triggerMonsterAmbush(m);
+        return;
+      }
+    }
+
+    if(m.tx===undefined) newWanderTarget(m);
+    const dx=m.tx-m.mx, dy=m.ty-m.my;
+    const dist=Math.hypot(dx,dy);
+    if(dist<.01){
+      if(Math.random()<.02) newWanderTarget(m);
+      return;
+    }
+    const step=m.wanderSpeed*(dt/16.67);
+    m.mx+=Math.min(step,dist)*(dx/dist);
+    m.my+=Math.min(step,dist)*(dy/dist);
+    moved=true;
+  });
+  if(moved) drawMap();
+  requestAnimationFrame(tickMonsterMovement);
+}
+
+function triggerMonsterAmbush(m){
+  activeMon=m;
+  inCombat=true;
+  cs={ monsterHp: m.chp, playerBuff:{}, monsterBuff:{}, turn:1 };
+  renderRight(); drawMap();
+  log('<span class="lsys">═══════════════════════════════════</span>');
+  log(`<span class="llose">⚠️ ¡${m.ic} ${m.n} TE EMBOSCÓ!</span>`);
+  log(`<span class="linfo">Un monstruo agresivo te detectó cerca y atacó primero.</span>`);
+  log('<span class="lsys">═══════════════════════════════════</span>');
+  setCombatActions();
+  // Surprise attack: the monster gets a free hit before you can act
+  monsterAttack();
+}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+function updateTop(){
+  if(!P) return;
+  document.getElementById('t-name').textContent=P.ic+' '+P.name;
+  document.getElementById('t-lvl').textContent='Nv.'+P.lv;
+  document.getElementById('t-gold').textContent=P.gold;
+  document.getElementById('t-exp').textContent=P.exp+'/'+P.expN;
+  const hp=Math.max(0,P.hp/P.mhp*100), mp=Math.max(0,P.mp/P.mmp*100);
+  document.getElementById('t-hpb').style.width=hp+'%';
+  document.getElementById('t-mpb').style.width=mp+'%';
+  document.getElementById('t-hpv').textContent=P.hp+'/'+P.mhp;
+  document.getElementById('t-mpv').textContent=P.mp+'/'+P.mmp;
+  const mb=document.getElementById('t-mode');
+  if(P.mode==='active'){mb.textContent='● ACTIVO';mb.className='mode-badge mode-active';}
+  else{mb.textContent='● DORMIDO';mb.className='mode-badge mode-sleep';}
+}
+
+function toggleMode(){
+  if(inCombat){log('<span class="linfo">No podés cambiar de modo durante el combate.</span>');return;}
+  P.mode=P.mode==='active'?'sleep':'active';
+  updateTop(); drawMap(); saveGame();
+  log(`<span class="lsys">Modo: ${P.mode==='active'?'ACTIVO ⚔️':'DORMIDO 💤'}</span>`);
+}
+
+/* ============================================================
+   PANEL IZQUIERDO — Personaje
+   ============================================================ */
+function ltab(t){
+  curLtab=t;
+  ['stats','equip','inv'].forEach(x=>{
+    const el=document.getElementById('lt-'+x);
+    if(el) el.className='ptab'+(t===x?' on':'');
+  });
+  renderLeft();
+}
+
+function effectiveStats(){
+  // Base + equipment bonuses
+  const s={atk:P.atk,matk:P.matk,def:P.def,mdef:P.mdef,spd:P.spd,eva:P.eva};
+  Object.values(P.eq).forEach(itName=>{
+    if(!itName) return;
+    const def=ITEMS[itName]; if(!def) return;
+    ['atk','matk','def','mdef','spd','eva'].forEach(k=>{ if(def[k]) s[k]+=def[k]; });
+  });
+  return s;
+}
+
+function renderLeft(){
+  const el=document.getElementById('lpanel'); if(!el||!P) return;
+  if(curLtab==='stats'){
+    const eff=effectiveStats();
+    const rows=[
+      ['Clase',P.ic+' '+P.cn],['Nivel',P.lv],['EXP',P.exp+'/'+P.expN],['Gold','💰 '+P.gold],
+      ['HP',P.hp+'/'+P.mhp],['MP',P.mp+'/'+P.mmp],
+      ['ATK',eff.atk+(eff.atk!==P.atk?` (${P.atk}+${eff.atk-P.atk})`:'')],
+      ['MATK',eff.matk+(eff.matk!==P.matk?` (${P.matk}+${eff.matk-P.matk})`:'')],
+      ['DEF',eff.def+(eff.def!==P.def?` (${P.def}+${eff.def-P.def})`:'')],
+      ['MDEF',eff.mdef+(eff.mdef!==P.mdef?` (${P.mdef}+${eff.mdef-P.mdef})`:'')],
+      ['SPD',eff.spd],['EVA',eff.eva+'%'],
+      ['Kills',P.kills],['Muertes',P.deaths],
+    ];
+    el.innerHTML=rows.map(([k,v])=>`<div class="srow"><span class="sname">${k}</span><span class="sval">${v}</span></div>`).join('');
+  } else if(curLtab==='equip'){
+    const slots=[['head','Cabeza'],['chest','Pecho'],['legs','Piernas'],['feet','Pies'],
+      ['weapon','Arma'],['offhand','Off-hand'],['ring','Anillo']];
+    el.innerHTML=slots.map(([k,label])=>{
+      const itName=P.eq[k];
+      const def=itName?ITEMS[itName]:null;
+      return `<div class="esl" onclick="${itName?`unequip('${k}')`:''}">
+        <span class="eln">${label}</span>
+        ${itName?`<span class="eli">${def?.ic||'?'} ${itName}</span>`:`<span class="ele">— vacío —</span>`}
+      </div>`;
+    }).join('');
+    el.innerHTML+='<div style="font-size:11px;color:var(--text2);padding:10px 0 4px">Habilidades:</div>';
+    el.innerHTML+=P.sk.map(s=>`
+      <div class="skcard">
+        <div class="skname">${s.n} <span style="color:var(--blue);font-size:9px">${s.mp}MP</span>${s.cd>0?`<span class="skcd"> CD:${s.cd}</span>`:''}</div>
+        <div class="skdesc">${s.d}</div>
+      </div>`).join('');
+  } else {
+    el.innerHTML='<div style="font-size:11px;color:var(--text2);margin-bottom:6px">'+(P.inv.length)+'/30 slots</div>';
+    el.innerHTML+='<div class="inv-grid">'+
+      P.inv.map((it,i)=>{
+        const def=ITEMS[it.n]||{ic:'📦',r:'common'};
+        return `<div class="isl r-${def.r}" onclick="useItem(${i})">${def.ic}${it.q>1?`<span style="position:absolute;bottom:1px;right:2px;font-size:8px;color:var(--gold)">${it.q}</span>`:''}</div>`;
+      }).join('')+
+    '</div>';
+    el.innerHTML+='<div style="margin-top:8px">'+
+      P.inv.map((it,i)=>{
+        const def=ITEMS[it.n]||{ic:'📦',r:'common'};
+        const equippable=def.slot;
+        const usable=def.t==='consumable';
+        return `<div style="padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px">
+          <span>${def.ic}</span>
+          <span style="font-size:11px;flex:1">${it.n}${it.q>1?' x'+it.q:''}</span>
+          <span style="font-size:9px;color:var(--text2)">${def.r}</span>
+          ${usable?`<button onclick="useItem(${i})" style="font-size:9px;padding:3px 7px;background:#16a34a22;color:var(--green);border:1px solid #16a34a44;border-radius:4px;cursor:pointer">Usar</button>`:''}
+          ${equippable?`<button onclick="equipItem(${i})" style="font-size:9px;padding:3px 7px;background:#7c5cfc22;color:var(--accent2);border:1px solid #7c5cfc44;border-radius:4px;cursor:pointer">Equipar</button>`:''}
+        </div>`;
+      }).join('')+
+    '</div>';
+  }
+}
+
+function equipItem(i){
+  const it=P.inv[i]; if(!it) return;
+  const def=ITEMS[it.n]; if(!def||!def.slot) return;
+  const prevItem=P.eq[def.slot];
+  P.eq[def.slot]=it.n;
+  it.q--;
+  if(it.q<=0) P.inv.splice(i,1);
+  if(prevItem) addToInv(prevItem,1);
+  log(`<span class="lheal">Equipaste ${def.ic} ${it.n}.</span>`);
+  renderLeft(); saveGame();
+}
+
+function unequip(slot){
+  const itName=P.eq[slot]; if(!itName) return;
+  P.eq[slot]=null;
+  addToInv(itName,1);
+  log(`<span class="linfo">Desequipaste ${itName}.</span>`);
+  renderLeft(); saveGame();
+}
+
+/* ============================================================
+   PANEL DERECHO — Mundo
+   ============================================================ */
+function rtab(t){
+  curRtab=t;
+  ['monsters','players','shop','events'].forEach(x=>{
+    const el=document.getElementById('rt-'+x);
+    if(el) el.className='rtab'+(t===x?' on':'');
+  });
+  renderRight();
+}
+
+function renderRight(){
+  const el=document.getElementById('rpanel'); if(!el) return;
+  if(curRtab==='monsters'){
+    if(!spawned.length){el.innerHTML='<div style="padding:10px;font-size:12px;color:var(--text2)">No hay monstruos cerca. Invocá uno.</div>';return;}
+    el.innerHTML=spawned.map(m=>{
+      const pct=Math.round(m.chp/m.mhp*100);
+      const isA=activeMon&&activeMon.sid===m.sid;
+      return `<div class="mcard${isA?' mfight':''}" onclick="selectMon('${m.sid}')">
+        <div class="mh"><span class="mn">${m.ic} ${m.n}</span><span class="mlvl">Nv.${m.lv}</span></div>
+        <div class="mhbar"><div class="mhfill" style="width:${pct}%"></div></div>
+        <div style="font-size:10px;color:var(--text2);margin-bottom:4px">${m.chp}/${m.mhp} HP</div>
+        <div class="mtags">
+          ${m.isBoss?'<span class="tag tboss">RAID BOSS</span>':''}
+          <span class="tag texp">${m.exp} EXP</span>
+          ${m.drops.slice(0,2).map(d=>`<span class="tag tdrop">${d}</span>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+  } else if(curRtab==='players'){
+    el.innerHTML=NPC_PLAYERS.map(p=>`
+      <div class="pcard">
+        <div class="pav" style="background:${p.col}33;color:${p.col}">${p.ic}</div>
+        <div class="pinfo"><div class="pname">${p.n}</div><div class="pcls">${p.cls} · Nv.${p.lv}</div></div>
+        <div class="pdot ${p.mode==='active'?'dact':'dslp'}"></div>
+        ${p.mode==='active'?`<button class="pvpbtn" onclick="startPvP('${p.n}')">Atacar</button>`:''}
+      </div>`).join('')+
+      `<div style="padding:10px 4px;font-size:10px;color:var(--text2);line-height:1.5">
+        💡 Estos son jugadores de demostración. Para PvP con amigos reales en vivo necesitás
+        el modo multijugador online (próximamente).
+      </div>`;
+  } else if(curRtab==='shop'){
+    el.innerHTML=SHOP.map((it,i)=>{
+      const def=ITEMS[it.n]||{ic:'📦'};
+      return `<div class="shopitem">
+        <span>${def.ic}</span>
+        <span class="si-name">${it.n}</span>
+        <span class="si-price">${it.price}💰</span>
+        <button class="si-buy" onclick="buyItem(${i})">Comprar</button>
+      </div>`;
+    }).join('');
+  } else {
+    el.innerHTML=EVENTS.map(ev=>`
+      <div class="evcard">
+        <div class="evname">${ev.ic} ${ev.n}</div>
+        <div class="evdesc">${ev.d}</div>
+        <div class="evtime">⏱ ${ev.t} restante</div>
+      </div>`).join('');
+  }
+}
+
+/* ============================================================
+   ITEMS
+   ============================================================ */
+function useItem(i){
+  const it=P.inv[i]; if(!it) return;
+  const def=ITEMS[it.n]||{};
+  if(def.heal||def.healmp){
+    const h=def.heal?Math.min(def.heal,P.mhp-P.hp):0;
+    const m=def.healmp?Math.min(def.healmp,P.mmp-P.mp):0;
+    P.hp+=h; P.mp+=m;
+    let msg=`Usaste ${def.ic} ${it.n}:`;
+    if(h>0) msg+=` +${h} HP`;
+    if(m>0) msg+=` +${m} MP`;
+    log(`<span class="lheal">${msg}</span>`);
+    it.q--; if(it.q<=0) P.inv.splice(i,1);
+    updateTop(); renderLeft(); saveGame();
+  } else if(def.gv){
+    P.gold+=def.gv; log(`<span class="lheal">Usaste ${def.ic} ${it.n}: +${def.gv} 💰</span>`);
+    P.inv.splice(i,1); updateTop(); renderLeft(); saveGame();
+  } else if(def.slot){
+    equipItem(i);
+  } else {
+    log(`<span class="linfo">${def.ic||'📦'} ${it.n} — material de crafteo, no se usa directamente.</span>`);
+  }
+}
+
+function addToInv(name,qty=1){
+  const ex=P.inv.find(x=>x.n===name);
+  if(ex){ ex.q+=qty; } else { P.inv.push({n:name,q:qty}); }
+}
+
+/* ============================================================
+   TIENDA
+   ============================================================ */
+function buyItem(i){
+  const it=SHOP[i]; if(!it) return;
+  if(P.gold<it.price){ log('<span class="ldmg">No tenés suficiente gold.</span>'); return; }
+  P.gold-=it.price;
+  addToInv(it.n,1);
+  const def=ITEMS[it.n]||{ic:'📦'};
+  log(`<span class="lheal">Compraste ${def.ic} ${it.n} por ${it.price} gold.</span>`);
+  updateTop(); renderLeft(); saveGame();
+}
+
+/* ============================================================
+   LOG
+   ============================================================ */
+function log(html){
+  const el=document.getElementById('clog');
+  el.innerHTML+=`<div class="ll">${html}</div>`;
+  el.scrollTop=el.scrollHeight;
+}
+
+/* ============================================================
+   MOBILE NAV
+   ============================================================ */
+function openMobilePanel(side){
+  document.getElementById(side).classList.add('mobile-open');
+}
+function closeMobilePanel(side){
+  document.getElementById(side).classList.remove('mobile-open');
+}
+function setMobileTab(tab){
+  mobileCurrentTab=tab;
+  document.querySelectorAll('.mtab').forEach(t=>t.classList.remove('active'));
+  if(tab==='map') document.querySelector('.mtab').classList.add('active');
+}
+function rtabOpenMobile(tabName){
+  rtab(tabName);
+  if(window.innerWidth<=768) openMobilePanel('right');
+}
+
+/* ============================================================
+   COMBATE — Motor propio, 100% offline
+   ============================================================ */
+function setIdle(){
+  document.getElementById('cactions').innerHTML='<span style="font-size:11px;color:var(--text2)">Tocá un monstruo para combatir</span>';
+}
+
+function setCombatActions(){
+  const skills=P.sk.map((s,i)=>{
+    const cantUse=P.mp<s.mp||s.cd>0;
+    const label=s.cd>0?`CD:${s.cd}`:`${s.mp}MP`;
+    return `<button class="abtn ab-sk" onclick="useSkill(${i})" ${cantUse?'disabled':''}>${s.n} (${label})</button>`;
+  }).join('');
+  document.getElementById('cactions').innerHTML=
+    `<button class="abtn ab-atk" onclick="doAttack()">⚔️ Atacar</button>`+
+    skills+
+    `<button class="abtn ab-flee" onclick="tryFlee()">🏃 Huir</button>`;
+}
+
+function selectMon(sid){
+  if(inCombat) return;
+  activeMon=spawned.find(m=>m.sid==sid);
+  if(activeMon) startCombat(activeMon);
+}
+
+function startCombat(monster){
+  if(inCombat) return;
+  if(P.mode==='sleep'){
+    log('<span class="linfo">Estás en modo dormido. Activá el modo activo para combatir.</span>');
+    return;
+  }
+  activeMon=monster;
+  inCombat=true;
+  cs={ monsterHp: monster.chp, playerBuff:{}, monsterBuff:{}, turn:1 };
+  renderRight(); drawMap();
+  log('<span class="lsys">═══════════════════════════════════</span>');
+  log(`<span class="lsys">⚔️ COMBATE INICIADO${monster.isBoss?' — RAID BOSS':''}</span>`);
+  log(`<span class="linfo">${P.ic} ${P.name} vs ${monster.ic} ${monster.n} (Nv.${monster.lv})</span>`);
+  log('<span class="lsys">═══════════════════════════════════</span>');
+  setCombatActions();
+}
+
+function calcDmg(atk, def){
+  const base = Math.max(1, atk - def);
+  const variance = 0.85 + Math.random()*.3;
+  return Math.round(base * variance);
+}
+
+function doAttack(){
+  if(!inCombat||!activeMon) return;
+  const eff=effectiveStats();
+  const crit = Math.random() < .1;
+  const evaded = Math.random()*100 < (activeMon.eva||0);
+  let dmgVal = calcDmg(eff.atk + (cs.playerBuff.atk||0), activeMon.def);
+  if(crit) dmgVal = Math.round(dmgVal*2);
+  log(`<span class="linfo">[Turno ${cs.turn}] ${P.ic} ${P.name} ataca</span>`);
+  if(evaded){
+    log(`<span class="linfo">  → El ataque fue esquivado!</span>`);
+  } else if(crit){
+    log(`<span class="lcrit">  → ¡GOLPE CRÍTICO! ${dmgVal} de daño (x2)</span>`);
+    cs.monsterHp -= dmgVal;
+  } else {
+    log(`<span class="lhit">  → Golpe físico: ${dmgVal} de daño</span>`);
+    cs.monsterHp -= dmgVal;
+  }
+  log(`<span class="linfo">  HP ${activeMon.n}: ${Math.max(0,cs.monsterHp)}/${activeMon.mhp}</span>`);
+  activeMon.chp = Math.max(0, cs.monsterHp);
+  if(cs.monsterHp<=0){ endCombat(true); return; }
+  monsterAttack();
+}
+
+function useSkill(idx){
+  if(!inCombat||!activeMon) return;
+  const skill = P.sk[idx];
+  if(P.mp < skill.mp){ log('<span class="linfo">MP insuficiente.</span>'); return; }
+  if(skill.cd>0){ log('<span class="linfo">Habilidad en cooldown.</span>'); return; }
+  const eff=effectiveStats();
+  P.mp -= skill.mp;
+  skill.cd = skill.mcd;
+  updateTop();
+  log(`<span class="linfo">[Turno ${cs.turn}] ${P.ic} usa <span style="color:var(--accent2)">${skill.n}</span></span>`);
+  const fn = skill.f;
+  if(fn==='fireball'||fn==='holy'){
+    const dmgVal = Math.round(eff.matk * (fn==='holy'?2:1.8));
+    cs.monsterHp -= dmgVal;
+    activeMon.chp = Math.max(0, cs.monsterHp);
+    log(`<span class="lcrit">  → ¡${skill.n}! ${dmgVal} daño mágico</span>`);
+    log(`<span class="linfo">  HP ${activeMon.n}: ${Math.max(0,cs.monsterHp)}/${activeMon.mhp}</span>`);
+    if(cs.monsterHp<=0){ endCombat(true); return; }
+  } else if(fn==='heal'){
+    const h = Math.round(P.mhp*.35);
+    P.hp = Math.min(P.mhp, P.hp+h);
+    log(`<span class="lheal">  → Curación: +${h} HP</span>`);
+    updateTop();
+  } else if(fn==='fury'){
+    cs.playerBuff.atk = {bonus: Math.round(eff.atk*.6), turns:3};
+    log(`<span class="lsys">  → ¡Furia! ATK +60% por 3 turnos</span>`);
+  } else if(fn==='bless'){
+    cs.playerBuff.def = {bonus: Math.round(eff.def*.5), turns:3};
+    log(`<span class="lsys">  → ¡Bendición! DEF +50% por 3 turnos</span>`);
+  } else if(fn==='taunt'){
+    cs.playerBuff.taunt = {reduce:.3, turns:2};
+    log(`<span class="lsys">  → ¡Provocar! Reducís el daño recibido 30% por 2 turnos</span>`);
+  } else if(fn==='stun'){
+    const dmgVal = calcDmg(eff.atk, activeMon.def);
+    cs.monsterHp -= dmgVal;
+    activeMon.chp = Math.max(0,cs.monsterHp);
+    cs.monsterBuff.stunned = 1;
+    log(`<span class="lhit">  → Golpe de Escudo: ${dmgVal} daño + aturdimiento!</span>`);
+    if(cs.monsterHp<=0){ endCombat(true); return; }
+  } else if(fn==='pierce'){
+    const dmgVal = Math.round(eff.atk * 1.5);
+    cs.monsterHp -= dmgVal;
+    activeMon.chp = Math.max(0,cs.monsterHp);
+    log(`<span class="lcrit">  → Flecha Perforante: ${dmgVal} daño (ignora DEF)!</span>`);
+    if(cs.monsterHp<=0){ endCombat(true); return; }
+  } else if(fn==='multi'){
+    let total=0;
+    for(let i=0;i<3;i++){
+      const d=calcDmg(Math.round(eff.atk*.5), activeMon.def);
+      total+=d;
+      log(`<span class="lhit">  → Flecha ${i+1}: ${d} daño</span>`);
+    }
+    cs.monsterHp -= total;
+    activeMon.chp = Math.max(0,cs.monsterHp);
+    log(`<span class="linfo">  Total: ${total} daño — HP ${activeMon.n}: ${Math.max(0,cs.monsterHp)}/${activeMon.mhp}</span>`);
+    if(cs.monsterHp<=0){ endCombat(true); return; }
+  } else if(fn==='ice'){
+    const dmgVal=Math.round(eff.matk*.9);
+    cs.monsterHp-=dmgVal;
+    activeMon.chp=Math.max(0,cs.monsterHp);
+    cs.monsterBuff.slow=2;
+    log(`<span class="lhit">  → Hechizo de Hielo: ${dmgVal} daño + SPD enemigo reducido!</span>`);
+    if(cs.monsterHp<=0){ endCombat(true); return; }
+  } else if(fn==='trap'){
+    cs.monsterBuff.stunned=2;
+    log(`<span class="lsys">  → ¡Trampa activada! Enemigo inmovilizado 2 turnos!</span>`);
+  } else if(fn==='shield'){
+    cs.playerBuff.shield=true;
+    log(`<span class="lsys">  → ¡Escudo Arcano activado! Absorberá el próximo golpe!</span>`);
+  }
+  monsterAttack();
+}
+
+function monsterAttack(){
+  if(!activeMon||cs.monsterHp<=0) return;
+  cs.turn++;
+  if(cs.playerBuff.atk){cs.playerBuff.atk.turns--;if(cs.playerBuff.atk.turns<=0)delete cs.playerBuff.atk;}
+  if(cs.playerBuff.def){cs.playerBuff.def.turns--;if(cs.playerBuff.def.turns<=0)delete cs.playerBuff.def;}
+  if(cs.playerBuff.taunt){cs.playerBuff.taunt.turns--;if(cs.playerBuff.taunt.turns<=0)delete cs.playerBuff.taunt;}
+  if(cs.monsterBuff.stunned){
+    cs.monsterBuff.stunned--;
+    log(`<span class="linfo">[Turno ${cs.turn}] ${activeMon.ic} ${activeMon.n} está aturdido y no puede atacar!</span>`);
+    renderRight(); setCombatActions();
+    return;
+  }
+  const eff=effectiveStats();
+  const effDef = eff.def + (cs.playerBuff.def?.bonus||0);
+  let dmgVal = calcDmg(activeMon.atk * (cs.monsterBuff.slow?.7:1), effDef);
+  if(cs.playerBuff.taunt) dmgVal = Math.round(dmgVal*(1-cs.playerBuff.taunt.reduce));
+  if(cs.playerBuff.shield){ dmgVal=0; delete cs.playerBuff.shield; log(`<span class="lsys">  ¡Escudo Arcano absorbe el golpe!</span>`); }
+  const evaded = Math.random()*100 < (eff.eva||0);
+  log(`<span class="linfo">[Turno ${cs.turn}] ${activeMon.ic} ${activeMon.n} ataca</span>`);
+  if(evaded){ log(`<span class="linfo">  → Esquivaste el ataque!</span>`); }
+  else {
+    P.hp = Math.max(0, P.hp-dmgVal);
+    log(`<span class="ldmg">  → ${activeMon.n} ataca: ${dmgVal} de daño</span>`);
+    log(`<span class="linfo">  HP tuyo: ${P.hp}/${P.mhp}</span>`);
+    updateTop();
+  }
+  if(P.hp<=0){ endCombat(false); return; }
+  if(cs.monsterBuff.slow>0) cs.monsterBuff.slow--;
+  renderRight(); setCombatActions(); saveGame();
+}
+
+function tryFlee(){
+  if(!inCombat) return;
+  const chance = Math.random();
+  if(chance > .35){
+    log('<span class="lsys">🏃 Huiste del combate!</span>');
+    endCombatClean();
+  } else {
+    log('<span class="ldmg">No lograste escapar...</span>');
+    monsterAttack();
+  }
+}
+
+function endCombat(playerWon){
+  inCombat=false;
+  if(playerWon){
+    const expGained = activeMon.exp;
+    P.exp += expGained;
+    const goldGained = Math.round(activeMon.gold[0] + Math.random()*(activeMon.gold[1]-activeMon.gold[0]));
+    P.gold += goldGained;
+    P.kills++;
+    log('<span class="lsys">═══════════════════════════════════</span>');
+    log(`<span class="lwin">💀 ¡${activeMon.n} derrotado!</span>`);
+    log(`<span class="lheal">⭐ EXP ganada: +${expGained}</span>`);
+    log(`<span class="lheal">💰 Gold ganado: +${goldGained}</span>`);
+    const dropChance = activeMon.isBoss ? 1 : .65;
+    if(Math.random()<dropChance && activeMon.drops.length){
+      const numDrops = activeMon.isBoss ? 1+Math.floor(Math.random()*2) : 1;
+      for(let i=0;i<numDrops;i++){
+        const dropIdx=Math.floor(Math.random()*activeMon.drops.length);
+        const dropName=activeMon.drops[dropIdx];
+        const def=ITEMS[dropName]||{ic:'📦',r:'common'};
+        if(def.t==='gold'){ P.gold+=def.gv; log(`<span class="lheal">🎁 Drop: ${def.ic} +${def.gv} gold extra</span>`); }
+        else{ addToInv(dropName,1); log(`<span class="lheal">🎁 Drop: ${def.ic||'📦'} ${dropName}</span>`); }
+      }
+    }
+    spawned=spawned.filter(m=>m.sid!==activeMon.sid);
+    if(P.exp >= P.expN) levelUp();
+    activeMon=null;
+    updateTop(); renderLeft(); renderRight(); drawMap();
+    setIdle();
+  } else {
+    P.deaths++;
+    const expLoss = Math.round(P.exp * .05);
+    P.exp = Math.max(0, P.exp - expLoss);
+    P.hp = Math.round(P.mhp * .3);
+    P.mp = Math.round(P.mmp * .5);
+    log('<span class="lsys">═══════════════════════════════════</span>');
+    log(`<span class="llose">💀 MORISTE EN COMBATE</span>`);
+    log(`<span class="ldmg">⬇️ EXP perdida: -${expLoss}</span>`);
+    log('<span class="linfo">Respawneaste en tu Warehouse con HP y MP reducidos.</span>');
+    if(mapMode==='simulated') ppos={x:.5,y:.5};
+    P.mode='sleep';
+    activeMon=null;
+    updateTop(); renderLeft(); renderRight(); drawMap();
+    setIdle();
+  }
+  P.sk.forEach(s=>{ if(s.cd>0) s.cd=Math.max(0,s.cd-1); });
+  saveGame();
+}
+
+function endCombatClean(){
+  inCombat=false;
+  activeMon=null;
+  cs={};
+  renderRight(); drawMap();
+  setIdle();
+}
+
+function levelUp(){
+  P.lv++;
+  const inc = {
+    warrior:{hp:20,mp:5,atk:4,def:4,matk:1,mdef:2,spd:1},
+    mage:{hp:10,mp:25,atk:1,matk:8,def:1,mdef:4,spd:2,eva:1},
+    archer:{hp:12,mp:10,atk:5,def:2,matk:2,mdef:2,spd:3,eva:2},
+    cleric:{hp:15,mp:18,atk:2,matk:4,def:3,mdef:5,spd:1}
+  }[P.cls] || {};
+  Object.entries(inc).forEach(([k,v])=>{
+    if(P[k]!==undefined) P[k]+=v;
+    if(k==='hp') P.mhp+=v;
+    if(k==='mp') P.mmp+=v;
+  });
+  P.hp=P.mhp; P.mp=P.mmp;
+  P.exp = P.exp - P.expN;
+  P.expN = Math.round(100 * Math.pow(P.lv, 1.8));
+  log('<span class="lsys">═══════════════════════════════════</span>');
+  log(`<span class="lwin">🎉 ¡SUBISTE AL NIVEL ${P.lv}!</span>`);
+  log(`<span class="lheal">✨ HP y MP restaurados al máximo.</span>`);
+  log('<span class="lsys">═══════════════════════════════════</span>');
+  updateTop();
+  if(P.exp>=P.expN) levelUp();
+}
+
+/* ============================================================
+   WAREHOUSE / DESCANSO
+   ============================================================ */
+function goWarehouse(){
+  if(inCombat){ log('<span class="linfo">No podés ir al Warehouse durante el combate.</span>'); return; }
+  if(mapMode==='gps'){
+    setHomeHere();
+    return;
+  }
+  ppos={x:.5,y:.5};
+  P.mode='sleep';
+  log('<span class="lsys">🏠 Llegaste a tu Warehouse. Modo dormido activado.</span>');
+  updateTop(); drawMap(); saveGame();
+}
+
+function isAtWarehouse(){
+  if(mapMode==='gps'){
+    return homeCoords && realCoords && gpsDistanceMeters(homeCoords,realCoords)<=50;
+  }
+  return Math.abs(ppos.x-.5)<.08 && Math.abs(ppos.y-.5)<.08;
+}
+
+function rest(){
+  if(inCombat){ log('<span class="linfo">No podés descansar durante el combate.</span>'); return; }
+  if(isAtWarehouse()){
+    const hHp=Math.round(P.mhp*.25), hMp=Math.round(P.mmp*.25);
+    P.hp=Math.min(P.mhp,P.hp+hHp);
+    P.mp=Math.min(P.mmp,P.mp+hMp);
+    log(`<span class="lheal">💊 Descansaste en el Warehouse: +${hHp} HP, +${hMp} MP</span>`);
+    updateTop(); saveGame();
+  } else {
+    log('<span class="linfo">Necesitás estar en tu Warehouse para descansar.</span>');
+  }
+}
+
+/* ============================================================
+   PVP — Motor propio, sin dependencias externas
+   Simula un combate por turnos completo contra el NPC,
+   igual de detallado que el PvE, 100% offline y determinístico
+   en su lógica (con aleatoriedad real para variedad).
+   ============================================================ */
+function startPvP(pname){
+  if(inCombat){ log('<span class="linfo">Ya estás en combate.</span>'); return; }
+  if(P.mode==='sleep'){ log('<span class="linfo">Activá el modo activo para atacar.</span>'); return; }
+  const target=NPC_PLAYERS.find(p=>p.name===pname || p.n===pname);
+  if(!target||target.mode==='sleep'){ log('<span class="linfo">Ese jugador está en modo dormido. No podés atacarlo.</span>'); return; }
+
+  const eff=effectiveStats();
+  log('<span class="lsys">═══════════════════════════════════</span>');
+  log(`<span class="lpvp">⚔️ PVP: ${P.name} vs ${target.n}</span>`);
+  log(`<span class="linfo">${P.cn} Nv.${P.lv} (ATK:${eff.atk} DEF:${eff.def}) vs ${target.cls} Nv.${target.lv} (ATK:${target.atk} DEF:${target.def})</span>`);
+  log('<span class="lsys">═══════════════════════════════════</span>');
+
+  let pHp=P.hp, tHp=target.hp;
+  let turn=1;
+  const playerFirst = eff.spd >= (target.spd||25);
+
+  function playerTurn(){
+    const crit=Math.random()<.1;
+    const evd=Math.random()*100<(target.eva||10);
+    let d=calcDmg(eff.atk,target.def);
+    if(crit) d=Math.round(d*2);
+    log(`<span class="linfo">[T${turn}] ${P.ic} ${P.name} ataca</span>`);
+    if(evd){ log('<span class="linfo">  → ¡Esquivado!</span>'); }
+    else{
+      tHp-=d;
+      log(crit?`<span class="lcrit">  → ¡CRÍTICO! ${d} daño</span>`:`<span class="lhit">  → ${d} daño</span>`);
+      log(`<span class="linfo">  HP ${target.n}: ${Math.max(0,tHp)}/${target.hp}</span>`);
+    }
+  }
+  function targetTurn(){
+    const crit=Math.random()<.08;
+    const evd=Math.random()*100<(eff.eva||8);
+    let d=calcDmg(target.atk,eff.def);
+    if(crit) d=Math.round(d*2);
+    log(`<span class="lpvp">[T${turn}] ${target.n} ataca</span>`);
+    if(evd){ log('<span class="linfo">  → ¡Esquivaste!</span>'); }
+    else{
+      pHp-=d;
+      log(crit?`<span class="lcrit">  → ¡CRÍTICO! ${d} daño recibido</span>`:`<span class="ldmg">  → ${d} daño recibido</span>`);
+      log(`<span class="linfo">  Tu HP: ${Math.max(0,pHp)}/${P.mhp}</span>`);
+    }
+  }
+
+  while(pHp>0 && tHp>0 && turn<30){
+    if(playerFirst){ playerTurn(); if(tHp<=0) break; targetTurn(); }
+    else{ targetTurn(); if(pHp<=0) break; playerTurn(); }
+    turn++;
+  }
+
+  log('<span class="lsys">═══════════════════════════════════</span>');
+  if(tHp<=0 && pHp>0){
+    const loot=15+Math.floor(Math.random()*35);
+    P.gold+=loot; P.kills++;
+    P.hp=Math.max(1,pHp);
+    log(`<span class="lwin">🏆 ¡VICTORIA contra ${target.n}!</span>`);
+    log(`<span class="lheal">💰 Loot PvP: +${loot} gold</span>`);
+  } else {
+    P.deaths++;
+    const loss=Math.round(P.exp*.05);
+    P.exp=Math.max(0,P.exp-loss);
+    P.hp=Math.round(P.mhp*.3);
+    if(mapMode==='simulated') ppos={x:.5,y:.5};
+    P.mode='sleep';
+    log(`<span class="llose">💀 DERROTA contra ${target.n}</span>`);
+    log(`<span class="ldmg">⬇️ EXP perdida: -${loss}. Respawn en Warehouse.</span>`);
+  }
+  log('<span class="lsys">═══════════════════════════════════</span>');
+  updateTop(); renderLeft(); renderRight(); drawMap(); saveGame();
+}
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+initCreateScreen();
+
+</script>
+</body>
+</html>
